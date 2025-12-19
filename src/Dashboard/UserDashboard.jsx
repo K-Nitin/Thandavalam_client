@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { API_URL } from '../config';
 import { useNavigate, Link } from 'react-router-dom';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
@@ -12,7 +14,7 @@ import { useBooking } from '../Context/BookingContext';
 const UserDashboard = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('upcoming');
-    const { bookings } = useBooking();
+    const [bookings, setBookings] = useState([]);
 
     const mockUser = {
         name: 'Nitin K',
@@ -21,13 +23,58 @@ const UserDashboard = () => {
         address: 'Coimbatore, Tamil Nadu'
     };
 
-    const calculateTotal = (booking) => {
-        const foodTotal = booking.food ? booking.food.reduce((acc, item) => acc + (item.price * item.quantity), 0) : 0;
-        return booking.ticketPrice + foodTotal;
-    };
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [ticketsRes, foodRes] = await Promise.all([
+                    axios.get(`${API_URL}/api/tickets`),
+                    axios.get(`${API_URL}/api/food`)
+                ]);
 
-    const upcomingBookings = bookings.filter(b => true); // In real app filter by date
-    const pastBookings = []; // Keep empty or mock for history layer if needed
+                const tickets = ticketsRes.data;
+                const foodOrders = foodRes.data;
+
+                // Merge food orders into tickets based on PNR
+                const mergedBookings = tickets.map(ticket => {
+                    const ticketFood = foodOrders.filter(order => order.pnr === ticket.pnr).map(f => ({
+                        name: f.itemName,
+                        quantity: f.quantity,
+                        price: f.price
+                    }));
+
+                    return {
+                        ...ticket,
+                        date: ticket.journeyDate, // Map backend fields to UI fields if needed
+                        status: ticket.bookingStatus,
+                        ticketPrice: 500, // Mock price if not in DB, or assume standard. DB has price? Ticket model has no price field. I'll mock it or derive it.
+                        // Wait, UserDashboard expects `ticket.train` object with name, number?
+                        // Backend Ticket has: pnr, trainName, trainNumber, from, to, journeyDate, passengerName, seatNumber, bookingStatus
+                        // UI Expects: booking.train.name, booking.train.number
+                        train: {
+                            name: ticket.trainName,
+                            number: ticket.trainNumber
+                        },
+                        passengers: [{
+                            name: ticket.passengerName,
+                            seat: ticket.seatNumber,
+                            gender: 'N/A', // Not in DB
+                            age: 'N/A' // Not in DB
+                        }],
+                        food: ticketFood
+                    };
+                });
+
+                setBookings(mergedBookings);
+            } catch (error) {
+                console.error("Error fetching dashboard data:", error);
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    const upcomingBookings = bookings; // Show all for now
+    const pastBookings = [];
 
     const handleLogout = () => {
         // Clear auth if any
@@ -151,9 +198,16 @@ const UserDashboard = () => {
 
                 {activeTab === 'upcoming' && (
                     <div className="space-y-6">
-                        {upcomingBookings.map((booking, idx) => (
-                            <BookingCard key={idx} booking={booking} />
-                        ))}
+                        {upcomingBookings.length === 0 ? (
+                            <div className="text-center py-10 text-gray-500 bg-white rounded-xl shadow-sm">
+                                <p className="text-xl mb-4">No upcoming journeys found.</p>
+                                <Link to="/" className="text-indigo-600 font-bold hover:underline">Book a Ticket Now</Link>
+                            </div>
+                        ) : (
+                            upcomingBookings.map((booking, idx) => (
+                                <BookingCard key={idx} booking={booking} />
+                            ))
+                        )}
                     </div>
                 )}
 

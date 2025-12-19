@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+import { API_URL } from '../config';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useBooking } from '../Context/BookingContext';
 import PersonIcon from '@mui/icons-material/Person';
@@ -20,28 +22,33 @@ const PassengerDetails = () => {
 
     const { addBooking } = useBooking();
 
-    const handleBooking = (e) => {
+    const handleBooking = async (e) => {
         e.preventDefault();
+
         // Generate a random PNR
         const pnr = Math.floor(1000000000 + Math.random() * 9000000000).toString();
 
-        const bookingDetails = {
+        const ticketData = {
             pnr,
-            train,
-            travelClass,
-            date,
-            bookingDate: new Date().toLocaleDateString(),
+            trainName: train.name,
+            trainNumber: train.number,
             from: train.from,
             to: train.to,
-            status: 'CNF',
-            ticketPrice: travelClass.price,
-            passengers: [{ name: passengerName, age, gender, seat: `S5 / ${Math.floor(Math.random() * 72) + 1}`, berthPreference }]
+            journeyDate: date,
+            passengerName: passengerName,
+            seatNumber: `S5-${Math.floor(Math.random() * 72) + 1}`,
+            bookingStatus: "Confirmed"
         };
 
-        addBooking(bookingDetails);
-
-        // Navigate to E-Ticket with details
-        navigate('/e-ticket', { state: { booking: bookingDetails } });
+        try {
+            await axios.post(`${API_URL}/api/tickets/add`, ticketData);
+            alert('Ticket Booked Successfully!');
+            // Navigate to E-Ticket with details (passing state for immediate view if needed, though dashboard will fetch it)
+            navigate('/dashboard');
+        } catch (error) {
+            console.error("Booking Error:", error);
+            alert("Failed to book ticket. check console.");
+        }
     };
 
     return (

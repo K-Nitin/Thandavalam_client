@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+import { API_URL } from '../config';
 import { useNavigate } from 'react-router-dom';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -15,14 +17,26 @@ const FoodonTrain = () => {
   const { getBooking, updateBookingFood } = useBooking();
   const navigate = useNavigate();
 
-  const handleSearch = (e) => {
+  // State to store valid booking details
+  const [booking, setBooking] = useState(null);
+
+  const handleSearch = async (e) => {
     e.preventDefault();
     if (pnr.length === 10) {
-      const booking = getBooking(pnr);
-      if (booking) {
-        setMenuOpen(true);
-      } else {
-        alert('PNR not found. Please book a ticket first.');
+      try {
+        const response = await axios.get(`${API_URL}/api/tickets`);
+        const tickets = response.data;
+        const foundTicket = tickets.find(t => t.pnr === pnr);
+
+        if (foundTicket) {
+          setBooking(foundTicket);
+          setMenuOpen(true);
+        } else {
+          alert('PNR not found. Please book a ticket first.');
+        }
+      } catch (error) {
+        console.error("Error fetching tickets:", error);
+        alert("Error validating PNR.");
       }
     } else {
       alert('Please enter a valid 10-digit PNR');
@@ -45,16 +59,32 @@ const FoodonTrain = () => {
     }
   };
 
-  const handlePlaceOrder = () => {
-    const foodItems = Object.values(cart).map(item => ({
-      name: item.name,
-      quantity: item.qty,
-      price: item.price
-    }));
+  const cleanPrice = (priceStr) => {
+    // Handle string prices like "$10" or "10"
+    return Number(priceStr.toString().replace(/[^0-9.]/g, ''));
+  };
 
-    updateBookingFood(pnr, foodItems);
-    alert('Order Placed Successfully! View in Dashboard.');
-    navigate('/dashboard');
+  const handlePlaceOrder = async () => {
+    const orderPromises = Object.values(cart).map(item => {
+      const orderData = {
+        pnr: booking.pnr,
+        trainNumber: booking.trainNumber, // Uses data from fetched ticket
+        itemName: item.name,
+        quantity: item.qty,
+        price: cleanPrice(item.price), // Ensure number
+        station: "Salem" // Hardcoded as per sample request or logic? Sample had Salem. I'll use Salem for now as station selection isn't in UI.
+      };
+      return axios.post(`${API_URL}/api/food/add`, orderData);
+    });
+
+    try {
+      await Promise.all(orderPromises);
+      alert('Order Placed Successfully! View in Dashboard.');
+      navigate('/dashboard');
+    } catch (error) {
+      console.error("Order Error:", error);
+      alert('Failed to place some orders.');
+    }
   };
 
   const cartTotal = Object.values(cart).reduce((acc, item) => acc + (item.price * item.qty), 0);

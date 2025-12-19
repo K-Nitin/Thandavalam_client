@@ -16,7 +16,7 @@ import RoutePage from './Pages/Route'
 import PassengerDetails from './Pages/PassengerDetails'
 import ETicket from './Pages/ETicket'
 import UserDashboard from './Dashboard/UserDashboard'
-import AdminDashboard from './Dashboard/AdminDashBoard'
+import AdminDashboard from './Dashboard/AdminDashboard'
 import { BookingProvider } from './Context/BookingContext'
 
 

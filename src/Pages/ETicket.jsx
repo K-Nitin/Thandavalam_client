@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PrintIcon from '@mui/icons-material/Print';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -26,6 +26,12 @@ const ETicket = () => {
     }
 
     const { pnr, train, passenger, travelClass, date, bookingDate } = booking;
+
+    const seatNumber = useMemo(() => {
+        // Generate consistent seat number based on PNR
+        const pnrNum = parseInt(pnr?.replace(/\D/g, '') || '1234');
+        return (pnrNum % 72) + 1;
+    }, [pnr]);
 
     const handlePrint = () => {
         window.print();
@@ -98,7 +104,7 @@ const ETicket = () => {
                         <div className="flex flex-col md:flex-row justify-between items-center border-b border-gray-200 pb-2 mb-2 last:border-0 last:mb-0 last:pb-0">
                             <div className="font-semibold text-gray-800 w-full md:w-1/3">{passenger.name}</div>
                             <div className="text-gray-600 w-full md:w-1/3 text-center">{passenger.age} Yrs | {passenger.gender}</div>
-                            <div className="text-green-600 font-bold w-full md:w-1/3 text-right">CNF / S5 / {Math.floor(Math.random() * 72) + 1}</div>
+                            <div className="text-green-600 font-bold w-full md:w-1/3 text-right">CNF / S5 / {seatNumber}</div>
                         </div>
                     </div>
 
