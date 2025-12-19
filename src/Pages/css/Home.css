@@ -1,0 +1,135 @@
+/*signup page*/
+.signup {
+    border: 2px solid red;
+    height: 500px;
+    width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    gap: 25px;
+    box-shadow: 50px 50px 50px red, -50px -50px 50px rgb(76, 76, 255);
+    border-radius: 100px;
+}
+
+.bu button {
+    background-color: blue;
+    color: black;
+    font-weight: bold;
+    width: 100px;
+    height: 30px;
+    border-radius: 15px;
+    border: none;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.data {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    color:black;
+
+}
+
+.signup-container {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+ 
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    object-fit: contain;
+    background-attachment: fixed;
+    
+}
+
+/*login page*/
+.login-container {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    object-fit: contain;
+    background-attachment: fixed;
+}
+
+.login {
+    border: 2px solid black;
+    height: 400px;
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    gap: 25px;
+    box-shadow: inset -50px -50px 50px lightblue;
+    border-radius: 100px;
+}
+
+.form-data {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+#email {
+    background-color: azure;
+}
+
+#password {
+    background-color: azure;
+}
+
+.button-container button {
+    background-color: red;
+    color: black;
+    font-weight: bold;
+    width: 100px;
+    height: 30px;
+    border-radius: 15px;
+    border: none;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.card{
+  display: flex;
+  align-items:center;
+  border: 10px;
+  border-radius: 20px;
+  font-size: 20px;
+  justify-content: center;
+  flex-direction: column;
+  height: 25%;
+  width:75%;
+  text-align:left;
+  margin:auto;
+
+}
+
